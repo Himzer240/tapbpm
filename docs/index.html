@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拍击测速 · 下载</title>
+<style>
+  :root{--bg:#0B0F12;--card:#101A1E;--line:#1E2E34;--txt:#E8EEF1;--mut:#7C8A92;--teal:#1098AD;--mint:#5BD6A2}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+       display:flex;justify-content:center;padding:40px 18px 60px}
+  .wrap{width:100%;max-width:460px}
+  .head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+  .head img{width:56px;height:56px;border-radius:14px}
+  h1{font-size:24px;margin:0}
+  .sub{color:var(--mut);font-size:13px;margin:0 0 22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+  a.btn{display:block;text-align:center;background:var(--teal);color:#fff;text-decoration:none;
+        font-weight:600;padding:14px;border-radius:12px}
+  a.ghost{display:block;text-align:center;color:var(--mint);text-decoration:none;padding:12px;border-radius:12px;
+          border:1px solid var(--line);margin-top:10px}
+  ul{margin:10px 0 0;padding-left:18px;color:var(--mut);font-size:14px}
+  code{background:#0F171B;padding:2px 6px;border-radius:5px;font-size:13px;color:var(--mint)}
+  .ver{color:var(--mut);font-size:12px;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <img src="icon.png" alt="图标">
+    <div>
+      <h1>拍击测速</h1>
+      <p class="sub">拍几下，算出 BPM</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <a class="btn" href="releases/tapbpm-1.0.apk">下载 APK · v1.0</a>
+    <a class="ghost" href="https://github.com/Himzer240/tapbpm">GitHub 仓库 / 源码</a>
+  </div>
+
+  <div class="card">
+    <strong>怎么用</strong>
+    <ul>
+      <li>跟着速度在大圆上连拍，拍够 4 下出数</li>
+      <li>停手 2.5 秒算一组，结果留在屏幕上</li>
+      <li>拍的时候会顺手标速度术语：行板 / 中板 / 快板…</li>
+      <li>底部有半速、双倍参考，扒 2 倍速记谱很好用</li>
+      <li>「复制 BPM」直接粘进 DAW</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <strong>更新</strong>
+    <ul>
+      <li>App 内点右上角「检查更新」</li>
+      <li>版本信息：<code>version.json</code></li>
+    </ul>
+  </div>
+
+  <p class="ver">v1.0 · 只测速度，不判断拍号</p>
+</div>
+</body>
+</html>

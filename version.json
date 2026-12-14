@@ -1,0 +1,7 @@
+{
+  "version": "1.0",
+  "versionCode": 1,
+  "versionName": "1.0",
+  "android": "https://raw.githubusercontent.com/Himzer240/tapbpm/main/releases/tapbpm-1.0.apk",
+  "notes": "1. 拍击测速：跟着心里的速度连拍，自动算出 BPM\n2. 顺手标速度术语（行板、中板、快板…），并给出半速、双倍参考\n3. 一拍一震动，停手 2.5 秒自动收一组；可一键复制 BPM"
+}
