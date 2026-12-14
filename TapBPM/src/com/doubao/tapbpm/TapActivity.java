@@ -35,8 +35,9 @@ public class TapActivity extends Activity {
     private final List<Long> taps = new ArrayList<>();
     private double bpm = 0;
     private double intervalMs = 0;
-    private int shownCount = 0;
-    private boolean frozen = false;
+    private int lastGroup = 0;   // 上一组拍了几拍（停手后还要显示）
+
+    private static final int NEED = 4;   // 攒够 4 拍算一组完整
 
     private final Handler h = new Handler(Looper.getMainLooper());
 
@@ -45,7 +46,7 @@ public class TapActivity extends Activity {
         public void run() {
             if (!taps.isEmpty() && taps.size() >= 2) {
                 // 停手：结果留在屏幕上，内部清空，下一拍开始新一组
-                frozen = true;
+                lastGroup = taps.size();
                 taps.clear();
                 txtHint.setText("已停手 · 这组结果留着，再拍就重新算");
                 pad.setProgress(1f);
@@ -170,8 +171,8 @@ public class TapActivity extends Activity {
         card.setCornerRadius(14 * d);
         row.setBackground(card);
         row.setPadding((int) (6 * d), (int) (12 * d), (int) (6 * d), (int) (12 * d));
-        row.addView(cell("拍数", "0"), weightCell());
-        row.addView(cell("间隔", "-- ms"), weightCell());
+        row.addView(cell("本组拍数", "0"), weightCell());
+        row.addView(cell("平均间隔 ms", "--"), weightCell());
         row.addView(cell("半速 / 双倍", "— / —"), weightCell());
         page.addView(row, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -247,8 +248,8 @@ public class TapActivity extends Activity {
         v.setPadding(0, (int) (4 * d), 0, 0);
         c.addView(v);
 
-        if (label.equals("拍数")) valCount = v;
-        else if (label.equals("间隔")) valGap = v;
+        if (label.equals("本组拍数")) valCount = v;
+        else if (label.equals("平均间隔 ms")) valGap = v;
         else valHalf = v;
         return c;
     }
@@ -267,23 +268,21 @@ public class TapActivity extends Activity {
         if (!taps.isEmpty() && now - taps.get(taps.size() - 1) > 2500) taps.clear();
         taps.add(now);
         if (taps.size() > 17) taps.remove(0);
-        frozen = false;
         compute();
-        if (bpm <= 0) {
+        int n = taps.size();
+        if (n < 2) {
+            txtHint.setText(String.format(Locale.CHINA, "第 1 下 · 再拍 %d 下出数字", NEED - 1));
+        } else if (n < NEED) {
             txtHint.setText(String.format(Locale.CHINA,
-                    "第 %d 下 · 再拍 %d 下就能算出速度", taps.size(),
-                    taps.size() >= 2 ? 1 : 3));
+                    "第 %d 下 · 已有 %d 个间隔，再拍 %d 下最稳", n, n - 1, NEED - n));
         }
         refresh();
     }
 
     private void compute() {
-        shownCount = taps.size();
-        if (taps.size() < 2) {
-            bpm = 0;
-            intervalMs = 0;
-            return;
-        }
+        // 只有一拍时不做任何改动：屏幕上原来的结果留在那儿，
+        // 等第二拍落下再覆盖。不然每开新一组数字都会瞬间变 --
+        if (taps.size() < 2) return;
         List<Double> diffs = new ArrayList<>();
         for (int i = 1; i < taps.size(); i++) {
             double g = taps.get(i) - taps.get(i - 1);
@@ -294,11 +293,7 @@ public class TapActivity extends Activity {
                 diffs.add((double) (taps.get(i) - taps.get(i - 1)));
             }
         }
-        if (diffs.isEmpty()) {
-            bpm = 0;
-            intervalMs = 0;
-            return;
-        }
+        if (diffs.isEmpty()) return;
         // 用中位数当基准，再把离群的那几拍剔掉，最后取平均
         List<Double> sorted = new ArrayList<>(diffs);
         Collections.sort(sorted);
@@ -317,14 +312,14 @@ public class TapActivity extends Activity {
         }
         intervalMs = sum / n;
         bpm = 60000.0 / intervalMs;
+        lastGroup = taps.size();
     }
 
     private void doReset() {
         taps.clear();
         bpm = 0;
         intervalMs = 0;
-        shownCount = 0;
-        frozen = false;
+        lastGroup = 0;
         txtHint.setText("至少拍 4 下，越多越准。停手 2.5 秒算一组。");
         refresh();
     }
@@ -334,28 +329,29 @@ public class TapActivity extends Activity {
 
         if (bpm <= 0) {
             txtTerm.setText("跟着心里的速度拍");
-            txtTerm.setTextColor(Color.parseColor("#5BD6A2"));
-            pad.setProgress(taps.size() / 4f);
             pad.setSubtitle("连续拍，别停");
         } else {
             txtTerm.setText(termOf(bpm));
-            txtTerm.setTextColor(Color.parseColor("#5BD6A2"));
-            pad.setProgress(1f);
-            pad.setSubtitle(taps.isEmpty() ? "再拍就开始新的一组" : "第 " + (taps.size()) + " 拍");
+            if (taps.size() >= 2) {
+                pad.setSubtitle("本组第 " + taps.size() + " 拍");
+            } else if (taps.size() == 1) {
+                pad.setSubtitle("新的一组 · 接着拍");
+            } else {
+                pad.setSubtitle("停手了 · 结果留在这儿");
+            }
         }
 
-        valCount.setText(String.valueOf(shownCount));
-        valGap.setText(intervalMs <= 0 ? "-- ms"
-                : String.format(Locale.CHINA, "%.0f ms", intervalMs));
-        if (bpm <= 0) {
-            valHalf.setText("— / —");
-        } else {
-            valHalf.setText(String.format(Locale.CHINA, "%.0f / %.0f",
-                    bpm / 2, Math.min(300, bpm * 2)));
-        }
+        // 进度圈只跟「这一组拍够没有」走，跟有没有出数字无关
+        int inGroup = taps.isEmpty() ? lastGroup : taps.size();
+        pad.setProgress(Math.min(1f, inGroup / (float) NEED));
 
-        if (bpm > 0 && taps.size() >= 4 && !frozen) {
-            txtHint.setText("当前 " + fmt(bpm) + "，继续拍会更稳；也可以直接复制。");
+        valCount.setText(String.valueOf(inGroup));
+        valGap.setText(intervalMs <= 0 ? "--" : String.format(Locale.CHINA, "%.0f", intervalMs));
+        valHalf.setText(bpm <= 0 ? "—" : String.format(Locale.CHINA, "%.0f / %.0f",
+                bpm / 2, bpm * 2));
+
+        if (taps.size() >= NEED) {
+            txtHint.setText("够 " + NEED + " 拍了，可以复制；继续拍只会更稳。");
         }
     }
 

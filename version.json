@@ -1,7 +1,7 @@
 {
-  "version": "1.0",
-  "versionCode": 1,
-  "versionName": "1.0",
-  "android": "https://raw.githubusercontent.com/Himzer240/tapbpm/main/releases/tapbpm-1.0.apk",
-  "notes": "1. 拍击测速：跟着心里的速度连拍，自动算出 BPM\n2. 顺手标速度术语（行板、中板、快板…），并给出半速、双倍参考\n3. 一拍一震动，停手 2.5 秒自动收一组；可一键复制 BPM"
+  "version": "1.1",
+  "versionCode": 2,
+  "versionName": "1.1",
+  "android": "https://raw.githubusercontent.com/Himzer240/tapbpm/main/releases/tapbpm-1.1.apk",
+  "notes": "1. 理清逻辑：只有一拍时不再把屏幕清成 --，上一组结果会留在屏幕上，第二拍落下才覆盖\n2. 进度圈只跟「这一组拍够 4 下没有」走，不再出现拍两下就满圈\n3. 提示语改成「再拍 N 下最稳 / 够 4 拍了可以复制」，不再自相矛盾\n4. 底部数据改成 本组拍数 / 平均间隔 ms / 半速·双倍，双倍不再被截到 300"
 }
